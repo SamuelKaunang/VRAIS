@@ -1,0 +1,41 @@
+# General
+.DS_Store
+.idea
+.vscode
+*.log
+*.tmp
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Frontend (Node/React)
+node_modules/
+dist/
+build/
+.next/
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+coverage/
+
+# Backend (Go)
+bin/
+*.exe
+*.test
+*.out
+vendor/
+go.sum
+
+# AI/Python (if any)
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# OS specific entries
+Thumbs.db

@@ -1,0 +1,202 @@
+# ========================================
+# Docker Compose for VRAIS Backend Stack
+# Includes: Backend API, PostgreSQL, Redis
+# ========================================
+
+version: "3.8"
+
+services:
+  # ==========================================
+  # PostgreSQL Database
+  # ==========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: vrais-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev_password_change_this
+      POSTGRES_DB: humanity_guardian
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d # Auto-run SQL on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vrais-network
+
+  # ==========================================
+  # Redis Cache
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: vrais-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass dev_redis_password
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - vrais-network
+
+  # ==========================================
+  # Go Backend API
+  # ==========================================
+  backend:
+    build:
+      context: ./vrais-backend
+      dockerfile: ../Dockerfile.backend
+    container_name: vrais-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Server
+      PORT: 8080
+      ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:3001"
+
+      # Database
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: dev_password_change_this
+      DB_NAME: humanity_guardian
+
+      # Redis
+      REDIS_URL: redis://:dev_redis_password@redis:6379
+
+      # JWT
+      JWT_SECRET: dev-jwt-secret-change-this-in-production
+      JWT_EXPIRY: 24h
+
+      # File Upload
+      MAX_FILE_SIZE: 104857600 # 100MB
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - vrais-network
+    volumes:
+      # Mount source code for hot-reload in development (optional)
+      # - ./humanity-guardian-backend:/app
+
+      # Mount upload directory (if storing files locally)
+      - upload_files:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ==========================================
+  # AI Microservice (Python/FastAPI)
+  # ==========================================
+  ai-service:
+    build:
+      context: ./vrais-ai
+      dockerfile: Dockerfile
+    container_name: vrais-ai
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./vrais-ai:/app
+    networks:
+      - vrais-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'python -c ''import urllib.request; urllib.request.urlopen("http://localhost:8000/health")'' || exit 1',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ==========================================
+  # Next.js Frontend
+  # ==========================================
+  frontend:
+    build:
+      context: ./vrais-frontend
+      dockerfile: ../Dockerfile.frontend
+    container_name: vrais-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    depends_on:
+      - backend
+    networks:
+      - vrais-network
+
+  # ==========================================
+  # (Optional) Database Admin Tool - pgAdmin
+  # ==========================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: vrais-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@vrais.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - vrais-network
+    profiles:
+      - tools # Only start when explicitly requested
+
+  # ==========================================
+  # (Optional) Redis Admin Tool - RedisInsight
+  # ==========================================
+  redis-insight:
+    image: redislabs/redisinsight:latest
+    container_name: vrais-redis-insight
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    depends_on:
+      - redis
+    networks:
+      - vrais-network
+    profiles:
+      - tools # Only start when explicitly requested
+
+# ==========================================
+# Volumes (Persistent Storage)
+# ==========================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  upload_files:
+    driver: local
+
+# ==========================================
+# Networks
+# ==========================================
+networks:
+  vrais-network:
+    driver: bridge

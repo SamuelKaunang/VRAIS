@@ -1,0 +1,37 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+// Protected routes that require authentication
+const protectedPaths = ['/dashboard', '/verify', '/settings'];
+
+// Auth routes that should redirect if already logged in
+const authPaths = ['/login', '/register'];
+
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get('vrais_token');
+  const { pathname } = request.nextUrl;
+
+  // Check if current path is protected
+  const isProtectedPath = protectedPaths.some((path) => pathname.startsWith(path));
+
+  // Check if current path is an auth path
+  const isAuthPath = authPaths.some((path) => pathname.startsWith(path));
+
+  // If trying to access protected route without token -> redirect to login
+  if (isProtectedPath && !token) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // If trying to access auth routes while logged in -> redirect to dashboard
+  if (isAuthPath && token) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/verify/:path*', '/settings/:path*', '/login', '/register'],
+};

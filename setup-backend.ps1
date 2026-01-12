@@ -1,0 +1,247 @@
+# ========================================
+# VRAIS Backend Setup Script
+# Golang + Fiber Framework Structure
+# ========================================
+
+$projectName = "humanity-guardian-backend"
+$projectPath = "d:\VRAIS\$projectName"
+
+Write-Host ""
+Write-Host "🛡️  VRAIS Backend Setup" -ForegroundColor Cyan
+Write-Host "================================" -ForegroundColor Cyan
+Write-Host ""
+
+# Check if Go is installed
+try {
+    $goVersion = go version
+    Write-Host "✅ Go detected: $goVersion" -ForegroundColor Green
+} catch {
+    Write-Host "❌ Go is not installed. Please install Go 1.21+ from https://go.dev/dl/" -ForegroundColor Red
+    exit 1
+}
+
+# Create main directory
+Write-Host ""
+Write-Host "📁 Creating project directory..." -ForegroundColor Yellow
+New-Item -ItemType Directory -Path $projectPath -Force | Out-Null
+
+# Create folder structure
+Write-Host "📂 Creating folder structure..." -ForegroundColor Yellow
+
+$folders = @(
+    "cmd",
+    "internal\handlers",
+    "internal\services",
+    "internal\models",
+    "internal\middleware",
+    "internal\utils",
+    "config",
+    "migrations",
+    "tests\unit",
+    "tests\integration",
+    "docs"
+)
+
+foreach ($folder in $folders) {
+    $fullPath = Join-Path $projectPath $folder
+    New-Item -ItemType Directory -Path $fullPath -Force | Out-Null
+    Write-Host "  ✓ $folder" -ForegroundColor DarkGray
+}
+
+Write-Host ""
+Write-Host "✅ Folder structure created!" -ForegroundColor Green
+
+# Initialize Go module
+Write-Host ""
+Write-Host "📦 Initializing Go module..." -ForegroundColor Yellow
+Set-Location $projectPath
+
+$username = Read-Host "Enter your GitHub username (default: yourusername)"
+if ([string]::IsNullOrWhiteSpace($username)) {
+    $username = "yourusername"
+}
+
+$moduleName = "github.com/$username/$projectName"
+go mod init $moduleName
+
+Write-Host "✅ Go module initialized: $moduleName" -ForegroundColor Green
+
+# Install dependencies
+Write-Host ""
+Write-Host "📥 Installing dependencies..." -ForegroundColor Yellow
+
+$dependencies = @(
+    "github.com/gofiber/fiber/v2",
+    "gorm.io/gorm",
+    "gorm.io/driver/postgres",
+    "github.com/golang-jwt/jwt/v5",
+    "github.com/redis/go-redis/v9",
+    "github.com/joho/godotenv",
+    "github.com/oov/psd",
+    "github.com/corona10/goimagehash",
+    "github.com/stretchr/testify",
+    "github.com/google/uuid"
+)
+
+foreach ($dep in $dependencies) {
+    Write-Host "  → Installing $dep..." -ForegroundColor DarkGray -NoNewline
+    go get $dep *> $null
+    Write-Host " ✓" -ForegroundColor Green
+}
+
+go mod tidy *> $null
+Write-Host "✅ Dependencies installed!" -ForegroundColor Green
+
+# Create .env.example
+Write-Host ""
+Write-Host "🔧 Creating configuration files..." -ForegroundColor Yellow
+
+$envContent = @"
+# Server Configuration
+PORT=8080
+ALLOWED_ORIGINS=http://localhost:3000
+
+# Database Configuration
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_NAME=humanity_guardian
+
+# Redis Configuration
+REDIS_URL=redis://localhost:6379
+
+# JWT Configuration
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+JWT_EXPIRY=24h
+
+# File Storage
+MAX_FILE_SIZE=104857600  # 100MB in bytes
+
+# External APIs
+CLOUDINARY_URL=cloudinary://your_api_key:your_api_secret@your_cloud_name
+"@
+
+Set-Content -Path ".env.example" -Value $envContent
+Write-Host "  ✓ .env.example created" -ForegroundColor DarkGray
+
+# Create .gitignore
+$gitignoreContent = @"
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Build output
+/bin/
+/dist/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+/vendor/
+
+# Logs
+*.log
+"@
+
+Set-Content -Path ".gitignore" -Value $gitignoreContent
+Write-Host "  ✓ .gitignore created" -ForegroundColor DarkGray
+
+# Create README
+$readmeContent = @"
+# Humanity Guardian - Backend API
+
+Golang + Fiber backend for VRAIS platform (Art Verification System).
+
+## 🚀 Quick Start
+
+``````bash
+# Copy environment file
+cp .env.example .env
+
+# Edit .env with your database credentials
+
+# Run the application
+go run cmd/main.go
+``````
+
+## 📦 Dependencies
+
+- **Fiber v2** - Web framework
+- **GORM** - ORM for PostgreSQL
+- **JWT** - Authentication
+- **Redis** - Caching
+
+## 📁 Project Structure
+
+``````
+.
+├── cmd/                 # Application entry point
+├── internal/            # Private application code
+│   ├── handlers/        # HTTP handlers (controllers)
+│   ├── services/        # Business logic
+│   ├── models/          # Database models
+│   ├── middleware/      # Custom middleware
+│   └── utils/           # Helper functions
+├── config/              # Configuration
+├── migrations/          # Database migrations
+└── tests/               # Test files
+``````
+
+## 🧪 Testing
+
+``````bash
+# Run all tests
+go test ./...
+
+# Run with coverage
+go test -cover ./...
+``````
+
+## 📚 Documentation
+
+See [../technical_blueprint.md](../technical_blueprint.md) for full technical specifications.
+
+---
+
+*Generated by VRAIS Backend Setup Script*
+"@
+
+Set-Content -Path "README.md" -Value $readmeContent
+Write-Host "  ✓ README.md created" -ForegroundColor DarkGray
+
+# Summary
+Write-Host ""
+Write-Host "================================" -ForegroundColor Cyan
+Write-Host "✨ Setup Complete!" -ForegroundColor Green
+Write-Host "================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "📁 Project location: $projectPath" -ForegroundColor Yellow
+Write-Host "📝 Module name: $moduleName" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "🔥 Next steps:" -ForegroundColor Cyan
+Write-Host "  1. cd $projectPath" -ForegroundColor White
+Write-Host "  2. Copy starter files from backend_setup.md" -ForegroundColor White
+Write-Host "  3. cp .env.example .env (and configure)" -ForegroundColor White
+Write-Host "  4. go run cmd/main.go" -ForegroundColor White
+Write-Host ""
+Write-Host "📖 Full guide: backend_setup.md" -ForegroundColor Cyan
+Write-Host ""

@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+
+/* ============================================
+   🎨 VRAIS - Artistic Pastel Theme
+   Bright, Dreamy, Creative
+   ============================================ */
+
+/* ============================================
+   CSS Variables - Pastel Light Mode
+   ============================================ */
+:root {
+  /* Background - Soft Cream */
+  --background: #FDFBFF;
+  --foreground: #1E1B4B;
+
+  /* Primary Pastels */
+  --lilac: #D8B4FE;
+  --mint: #9AF6E4;
+  --sky: #BAE6FD;
+  --deep: #1E1B4B;
+
+  /* Supporting Pastels */
+  --peach: #FECACA;
+  --butter: #FEF08A;
+  --blush: #FECDD3;
+
+  /* Text Hierarchy (Light Mode) */
+  --text-primary: #1E1B4B;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Ink for headlines */
+  --ink: #1E1B4B;
+  --charcoal: #334155;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Custom Colors */
+  --color-lilac: var(--lilac);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-deep: var(--deep);
+  --color-peach: var(--peach);
+  --color-butter: var(--butter);
+  --color-blush: var(--blush);
+  --color-ink: var(--ink);
+}
+
+/* ============================================
+   Base Styles
+   ============================================ */
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================
+   Typography - Holy Trinity System
+   ============================================ */
+
+/* Headlines: Clash Display - Bold, Edgy, Sharp */
+h1, h2, h3 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font-size: clamp(1.875rem, 5vw, 3rem);
+}
+
+h3 {
+  font-size: clamp(1.25rem, 3vw, 1.875rem);
+}
+
+/* Sub-headlines */
+h4, h5, h6 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--charcoal);
+}
+
+/* Body Text */
+p, li {
+  color: var(--text-secondary);
+}
+
+/* Overline Style - Industrial Tech Look */
+.overline {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+/* Stats & Numbers - Mono for precision */
+.stat-number {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================
+   Scrollbar Styling - Pastel
+   ============================================ */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F5FF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(216, 180, 254, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(216, 180, 254, 0.7);
+}
+
+/* ============================================
+   Text Selection - Pastel
+   ============================================ */
+::selection {
+  background-color: var(--lilac);
+  color: var(--deep);
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+@keyframes gradient-x {
+  0%, 100% {
+    background-size: 200% 200%;
+    background-position: left center;
+  }
+  50% {
+    background-size: 200% 200%;
+    background-position: right center;
+  }
+}
+
+.animate-gradient-x {
+  animation: gradient-x 15s ease infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+
+/* Gradient Text - Works on light bg */
+.text-gradient {
+  background: linear-gradient(135deg, #9333EA, #06B6D4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass Effect - Light Mode */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(216, 180, 254, 0.3);
+  box-shadow: 0 8px 32px rgba(216, 180, 254, 0.15);
+}
+
+/* Glass Dark (for contrast sections) */
+.glass-dark {
+  background: rgba(30, 27, 75, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Focus Ring */
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--lilac);
+}
+
+/* Pastel Glow */
+.glow-lilac {
+  box-shadow: 0 0 40px -10px rgba(216, 180, 254, 0.6);
+}
+
+.glow-mint {
+  box-shadow: 0 0 40px -10px rgba(154, 246, 228, 0.6);
+}
+
+.glow-sky {
+  box-shadow: 0 0 40px -10px rgba(186, 230, 253, 0.6);
+}
